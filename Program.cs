@@ -92,6 +92,7 @@ static class Program
 public class WidgetForm : Form
 {
     private readonly WebView2 _web = new();
+    private uint _webViewBrowserPid;
 
     // Mensagens de "arrastar janela" e "redimensionar bordas" (Win32)
     private const int WM_NCLBUTTONDOWN = 0xA1;
@@ -109,7 +110,12 @@ public class WidgetForm : Form
 
     [DllImport("user32.dll")] private static extern bool ReleaseCapture();
     [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", SetLastError = true)] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hWnd, uint gaFlags);
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    private const uint GA_ROOTOWNER = 3;
 
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     private const int DWMWCP_ROUND = 2;
@@ -161,6 +167,29 @@ public class WidgetForm : Form
         FormClosed += (_, _) =>
         {
             try { _web.Dispose(); } catch { }
+        };
+
+        // Minimiza automaticamente ao clicar fora do widget
+        Deactivate += (_, _) =>
+        {
+            BeginInvoke(() =>
+            {
+                if (IsDisposed || WindowState == FormWindowState.Minimized) return;
+
+                var fg = GetForegroundWindow();
+                if (fg != IntPtr.Zero)
+                {
+                    if (fg == Handle || GetAncestor(fg, GA_ROOTOWNER) == Handle)
+                        return;
+
+                    GetWindowThreadProcessId(fg, out uint fgPid);
+                    if (fgPid == (uint)Environment.ProcessId ||
+                        (_webViewBrowserPid != 0 && fgPid == _webViewBrowserPid))
+                        return;
+                }
+
+                WindowState = FormWindowState.Minimized;
+            });
         };
     }
 
@@ -229,6 +258,7 @@ public class WidgetForm : Form
         await _web.EnsureCoreWebView2Async(env);
 
         var core = _web.CoreWebView2;
+        _webViewBrowserPid = core.BrowserProcessId;
 
         _web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(30, 30, 46);
 

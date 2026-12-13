@@ -32,7 +32,7 @@ O **Pomodoro Widget** nasceu para ajudar no foco durante estudos, programação 
 
 | Recurso | Descrição |
 | :--- | :--- |
-| **Sempre no Topo (`TopMost`)** | Fica visível sobre outras janelas para você acompanhar o foco sem perder tempo alternando abas. |
+| **Sempre no Topo + Auto-Minimizar** | Fica visível sobre outras janelas enquanto em foco e **minimiza automaticamente ao clicar fora** do widget. |
 | **Janela Widget Nativa** | Sem barra de título padrão do Windows, cantos arredondados via DWM, sombra projetada, arrastável pela barra superior e redimensionável pelas **8 bordas e cantos**. |
 | **Ciclos Pomodoro Completos** | Foco, Descanso Curto e Descanso Longo configuráveis (padrão `25 / 5 / 15 min` com `4 ciclos`), com anel SVG de progresso em tempo real. |
 | **9 Temas Instantâneos** | Troca de tema em tempo real com visualização imediata e persistência automática no `localStorage`. |
