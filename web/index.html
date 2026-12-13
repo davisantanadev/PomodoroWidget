@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="widget" id="widget">
+
+    <!-- Alças para redimensionamento nas bordas e cantos -->
+    <div class="resize-handle edge-top" data-dir="top"></div>
+    <div class="resize-handle edge-bottom" data-dir="bottom"></div>
+    <div class="resize-handle edge-left" data-dir="left"></div>
+    <div class="resize-handle edge-right" data-dir="right"></div>
+    <div class="resize-handle corner-top-left" data-dir="top-left"></div>
+    <div class="resize-handle corner-top-right" data-dir="top-right"></div>
+    <div class="resize-handle corner-bottom-left" data-dir="bottom-left"></div>
+    <div class="resize-handle corner-bottom-right" data-dir="bottom-right"></div>
+
+    <!-- Barra superior arrastavel -->
+    <div class="titlebar">
+      <div class="drag-zone" id="dragZone">
+        <span class="app-brand"><img src="icon.png" class="brand-icon" alt="" /> Pomodoro</span>
+      </div>
+      <div class="win-buttons">
+        <button class="win-btn" id="minBtn" title="Minimizar">&#8211;</button>
+        <button class="win-btn" id="closeBtn" title="Fechar">&times;</button>
+      </div>
+    </div>
+
+    <!-- Rotulo da fase atual -->
+    <div class="phase-label" id="phaseLabel">FOCO</div>
+
+    <!-- Anel de progresso + tempo -->
+    <div class="timer-wrap">
+      <svg class="ring" viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="88" />
+        <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88" />
+      </svg>
+      <div class="time" id="timeDisplay">25:00</div>
+    </div>
+
+    <!-- Contador de ciclos -->
+    <div class="cycles" id="cyclesInfo">Ciclo 1 de 4</div>
+
+    <!-- Controles -->
+    <div class="controls">
+      <button class="ctrl primary" id="startBtn">Iniciar</button>
+      <button class="ctrl" id="resetBtn" title="Resetar">&#8635;</button>
+      <button class="ctrl" id="configBtn" title="Configuracoes">&#9881;</button>
+    </div>
+
+    <!-- Painel de configuracoes -->
+    <div class="config-panel" id="configPanel">
+      <div class="config-header">
+        <button class="back-btn" id="backBtn" title="Voltar">&#8592; Voltar</button>
+        <h3>Configuracoes</h3>
+        <div class="win-buttons">
+          <button class="win-btn" id="minBtn2" title="Minimizar">&#8211;</button>
+          <button class="win-btn" id="closeBtn2" title="Fechar">&times;</button>
+        </div>
+      </div>
+
+      <label>
+        Foco (min)
+        <input type="number" id="cfgFocus" min="1" max="180" value="25" />
+      </label>
+      <label>
+        Descanso curto (min)
+        <input type="number" id="cfgShort" min="1" max="60" value="5" />
+      </label>
+      <label>
+        Descanso longo (min)
+        <input type="number" id="cfgLong" min="1" max="120" value="15" />
+      </label>
+      <label>
+        Intervalos (ciclos ate descanso longo)
+        <input type="number" id="cfgCycles" min="1" max="12" value="4" />
+      </label>
+      <label>
+        Volume do alerta
+        <input type="range" id="cfgVolume" min="0" max="1" step="0.05" value="0.7" />
+      </label>
+
+      <label class="theme-label">
+        Tema
+        <select id="cfgTheme">
+          <option value="dark">Escuro</option>
+          <option value="light">Claro</option>
+          <option value="anime">Anime</option>
+          <option value="games">Jogos</option>
+          <option value="nature">Natureza</option>
+          <option value="colors">Cores</option>
+          <option value="tech">Tech</option>
+          <option value="japan">Japao</option>
+          <option value="brazil">Brasil</option>
+        </select>
+      </label>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="cfgAutostart" />
+        Iniciar proxima fase automaticamente
+      </label>
+
+      <div class="config-actions">
+        <button class="ctrl primary" id="saveCfgBtn">Salvar</button>
+        <button class="ctrl" id="testSoundBtn">Testar som</button>
+        <button class="ctrl" id="stopSoundBtn">Parar teste</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Audio do alerta (arquivo local embutido) -->
+  <audio id="alarmAudio" src="assets/Zelda.mp3" preload="auto"></audio>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

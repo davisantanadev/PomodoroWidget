@@ -1,0 +1,387 @@
+/* ===== Base / Reset ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg, #1e1e2e);
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  user-select: none;
+}
+
+/* ===== Variaveis padrao (sobrescritas por tema) ===== */
+:root {
+  --bg: #1e1e2e;
+  --bg2: #28283c;
+  --fg: #ffffff;
+  --muted: #a0a0b8;
+  --accent: #ff6b6b;
+  --accent2: #ffa94d;
+  --ring-bg: rgba(255,255,255,0.12);
+  --radius: 20px;
+  --font: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ===== Widget container ===== */
+.widget {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(160deg, var(--bg), var(--bg2));
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-family: var(--font);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px 14px;
+  overflow: hidden;
+}
+
+/* ===== Alcas de redimensionamento nas bordas ===== */
+.resize-handle {
+  position: absolute;
+  z-index: 90;
+  background: transparent;
+}
+.resize-handle.edge-top {
+  top: 0; left: 16px; right: 60px; height: 8px;
+  cursor: ns-resize;
+}
+.resize-handle.edge-bottom {
+  bottom: 0; left: 16px; right: 16px; height: 8px;
+  cursor: ns-resize;
+}
+.resize-handle.edge-left {
+  left: 0; top: 16px; bottom: 16px; width: 8px;
+  cursor: ew-resize;
+}
+.resize-handle.edge-right {
+  right: 0; top: 16px; bottom: 16px; width: 8px;
+  cursor: ew-resize;
+}
+.resize-handle.corner-top-left {
+  top: 0; left: 0; width: 16px; height: 16px;
+  cursor: nwse-resize;
+}
+.resize-handle.corner-top-right {
+  top: 0; right: 0; width: 16px; height: 16px;
+  cursor: nesw-resize;
+}
+.resize-handle.corner-bottom-left {
+  bottom: 0; left: 0; width: 16px; height: 16px;
+  cursor: nesw-resize;
+}
+.resize-handle.corner-bottom-right {
+  bottom: 0; right: 0; width: 16px; height: 16px;
+  cursor: nwse-resize;
+}
+
+/* ===== Barra de titulo (arrastavel) ===== */
+.titlebar {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  z-index: 100;
+}
+.drag-zone {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  -webkit-app-region: drag; /* permite arrastar a janela */
+}
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  user-select: none;
+  pointer-events: none;
+}
+.brand-icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+.win-buttons {
+  display: flex;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+  position: relative;
+  z-index: 101;
+}
+.win-btn {
+  width: 24px; height: 24px;
+  border: none;
+  background: rgba(255,255,255,0.14);
+  color: var(--fg);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, transform .15s;
+}
+.win-btn:hover { background: var(--accent); transform: translateY(-1px); }
+.win-btn.active { background: var(--accent); }
+/* Botao fechar fica vermelho ao passar o mouse (padrao de janelas) */
+#closeBtn:hover { background: #e03131; color: #fff; }
+
+/* ===== Rotulo da fase ===== */
+.phase-label {
+  font-size: 13px;
+  letter-spacing: 3px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+/* ===== Anel + tempo ===== */
+.timer-wrap {
+  position: relative;
+  /* escala com o tamanho da janela, com limites min/max */
+  width: clamp(120px, 48vmin, 450px);
+  height: clamp(120px, 48vmin, 450px);
+  margin: 6px 0 2px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--ring-bg); stroke-width: 10; }
+.ring-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 552.9;   /* 2*PI*88 */
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .5s linear, stroke .4s;
+}
+.time {
+  position: absolute;
+  font-size: clamp(26px, 10.5vmin, 64px);  /* escala com a janela */
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+/* ===== Ciclos ===== */
+.cycles {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+/* ===== Controles ===== */
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  z-index: 101;
+}
+.ctrl {
+  border: none;
+  background: rgba(255,255,255,0.1);
+  color: var(--fg);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 8px 12px;
+  transition: background .15s, transform .1s;
+}
+.ctrl:hover { background: rgba(255,255,255,0.2); }
+.ctrl:active { transform: scale(0.95); }
+.ctrl.primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  padding: 8px 18px;
+  min-width: 88px;
+  white-space: nowrap;
+}
+.ctrl.primary:hover { background: var(--accent2); }
+
+/* Botao de parar o alarme quando o timer encerra */
+.ctrl.primary.stop-alarm {
+  background: #e03131;
+  color: #fff;
+  font-weight: 700;
+  animation: pulse-stop 0.9s infinite alternate;
+  box-shadow: 0 0 14px rgba(224, 49, 49, 0.7);
+}
+.ctrl.primary.stop-alarm:hover {
+  background: #c92a2a;
+}
+
+@keyframes pulse-stop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(224, 49, 49, 0.5);
+  }
+  100% {
+    transform: scale(1.06);
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.95);
+  }
+}
+
+/* ===== Painel de configuracoes ===== */
+.config-panel {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--bg), var(--bg2));
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  z-index: 200; /* fica acima de todos os elementos da tela principal */
+}
+.config-panel.open { display: flex; }
+
+/* Oculta os elementos da tela principal quando as configuracoes estao abertas */
+.widget:has(.config-panel.open) > .phase-label,
+.widget:has(.config-panel.open) > .timer-wrap,
+.widget:has(.config-panel.open) > .cycles,
+.widget:has(.config-panel.open) > .controls,
+.widget:has(.config-panel.open) > .titlebar {
+  visibility: hidden;
+  pointer-events: none;
+}
+.config-panel h3 {
+  font-size: 15px;
+  margin: 0;
+  color: var(--accent);
+  flex: 1;
+  text-align: center;
+}
+/* Cabecalho do painel: Voltar | titulo | min/fechar */
+.config-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  -webkit-app-region: no-drag;
+}
+.back-btn {
+  border: none;
+  background: rgba(255,255,255,0.14);
+  color: var(--fg);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  white-space: nowrap;
+  transition: background .15s, transform .1s;
+}
+.back-btn:hover { background: var(--accent); transform: translateX(-2px); }
+.back-btn:active { transform: scale(0.96); }
+.config-header .win-buttons { gap: 4px; }
+.config-panel label {
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.config-panel input[type="number"],
+.config-panel select {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--fg);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 13px;
+  outline: none;
+}
+.config-panel input[type="range"] { accent-color: var(--accent); }
+.config-panel select option { background: var(--bg2); color: var(--fg); }
+.checkbox-label {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 6px !important;
+  margin-top: 2px;
+}
+.checkbox-label input { accent-color: var(--accent); }
+.config-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Scrollbar discreta */
+.config-panel::-webkit-scrollbar { width: 6px; }
+.config-panel::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.2);
+  border-radius: 3px;
+}
+
+/* =========================================================
+   TEMAS
+   ========================================================= */
+
+/* Escuro (padrao) */
+[data-theme="dark"] {
+  --bg:#1e1e2e; --bg2:#28283c; --fg:#fff; --muted:#a0a0b8;
+  --accent:#ff6b6b; --accent2:#ffa94d; --ring-bg:rgba(255,255,255,0.12);
+}
+
+/* Claro */
+[data-theme="light"] {
+  --bg:#f5f5f7; --bg2:#e8e8ee; --fg:#2a2a35; --muted:#8a8a99;
+  --accent:#e8505b; --accent2:#f0804a; --ring-bg:rgba(0,0,0,0.1);
+}
+
+/* Anime (rosa/roxo vibrante) */
+[data-theme="anime"] {
+  --bg:#2a0a3a; --bg2:#431a5e; --fg:#fff0fb; --muted:#d49ad8;
+  --accent:#ff5ab6; --accent2:#9b5cff; --ring-bg:rgba(255,255,255,0.14);
+}
+
+/* Jogos (neon escuro estilo gamer) */
+[data-theme="games"] {
+  --bg:#0a0e14; --bg2:#111826; --fg:#e6ffe6; --muted:#5a7a6a;
+  --accent:#39ff14; --accent2:#00e0ff; --ring-bg:rgba(57,255,20,0.1);
+}
+
+/* Natureza (verde/terra) */
+[data-theme="nature"] {
+  --bg:#1b3a2b; --bg2:#2d5240; --fg:#f0fff4; --muted:#9ec4a8;
+  --accent:#7bc96f; --accent2:#d9b86a; --ring-bg:rgba(255,255,255,0.12);
+}
+
+/* Cores (gradiente colorido alegre) */
+[data-theme="colors"] {
+  --bg:#5b2a86; --bg2:#2a6ca8; --fg:#ffffff; --muted:#cdd6ff;
+  --accent:#ffd93d; --accent2:#ff6bd6; --ring-bg:rgba(255,255,255,0.16);
+}
+
+/* Tech (azul/cinza futurista) */
+[data-theme="tech"] {
+  --bg:#0d1b2a; --bg2:#1b2a3a; --fg:#e0f2ff; --muted:#6a8caf;
+  --accent:#00b4d8; --accent2:#48cae4; --ring-bg:rgba(0,180,216,0.12);
+}
+
+/* Japao (vermelho e branco - inspirado na bandeira / sol nascente) */
+[data-theme="japan"] {
+  --bg:#2b1416; --bg2:#3d1a1d; --fg:#fff5f5; --muted:#c99; 
+  --accent:#bc002d; --accent2:#e4546a; --ring-bg:rgba(255,255,255,0.14);
+}
+
+/* Brasil (verde e amarelo) */
+[data-theme="brazil"] {
+  --bg:#0f3d1e; --bg2:#145a2b; --fg:#fffceb; --muted:#a8d4b0;
+  --accent:#ffdf00; --accent2:#009c3b; --ring-bg:rgba(255,223,0,0.15);
+}

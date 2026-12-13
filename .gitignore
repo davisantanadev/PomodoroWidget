@@ -1,0 +1,22 @@
+# Build .NET / Visual Studio
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Scripts pessoais locais com caminhos especificos da maquina
+update_shortcut.ps1
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store
