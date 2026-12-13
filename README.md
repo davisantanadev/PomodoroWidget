@@ -16,7 +16,6 @@
 
 <br />
 
-<img src="docs/assets/demo.gif" alt="Demonstração animada do Pomodoro Widget em 16-bits" width="640" />
 
 </div>
 
